@@ -11,41 +11,9 @@
   </head>
   <body>
     <a class="skip" href="#summary">К отчёту</a>
-    <header>
-      <div class="brand"><b>E</b> EXPIM</div>
-      <nav>
-        <a href="#summary"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10L12 3 21 10V21H15V14H9V21H3Z" /></svg
-          >Обзор</a
-        ><a href="#sales"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 20V12H7V20ZM10 20V4H14V20ZM17 20V8H21V20Z" /></svg
-          >Продажи</a
-        ><a href="#expenses"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 5H21V19H3ZM3 10H21M7 15H10" /></svg
-          >Расходы</a
-        ><a href="#store"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M3 7L12 2 21 7V17L12 22 3 17ZM3 7L12 12 21 7M12 12V22"
-            /></svg
-          >Склад</a
-        ><a href="#journal"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 7H20L16 3M21 17H4L8 21" /></svg
-          >Операции</a
-        >
-      </nav>
-    </header>
     <main id="summary" tabindex="-1">
-      <div class="line heading">
-        <h1>Аналитика</h1>
-        <a href="#store" id="inventory" hidden></a>
-        <button id="open">＋ Добавить операцию</button>
-      </div>
-      <div class="toolbar">
+      <header class="toolbar">
+        <div class="brand"><b aria-hidden="true">E</b> EXPIM</div>
         <details id="dates">
           <summary id="range">Период</summary>
           <form id="period" class="line">
@@ -69,6 +37,11 @@
         <button id="compare" aria-pressed="false">
           Сравнить с прошлым периодом
         </button>
+        <button id="open">＋ Добавить операцию</button>
+      </header>
+      <div class="line heading">
+        <h1>Аналитика</h1>
+        <a href="#store" id="inventory" hidden></a>
       </div>
       <div id="notice" role="status"></div>
       <div id="results" hidden>

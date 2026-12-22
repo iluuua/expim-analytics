@@ -122,15 +122,6 @@ $("compare").onclick = async () => {
   $("compare").setAttribute("aria-pressed", !!previous);
   overview();
 };
-function activeNav() {
-  for (const link of document.querySelectorAll("nav a"))
-    link.classList.toggle(
-      "active",
-      link.hash === (location.hash || "#summary"),
-    );
-}
-window.addEventListener("hashchange", activeNav);
-activeNav();
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#dates")) $("dates").open = false;
 });
@@ -175,6 +166,16 @@ function analysis() {
     : empty("Нет продаж");
 }
 
+const compactDay = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+function reportDay(day) {
+  const crossesYears = data.start.slice(0, 4) !== data.end.slice(0, 4);
+  return crossesYears ? date(day) : compactDay.format(new Date(day));
+}
+
 function stock() {
   const lots = data.stock;
   const total = lots.reduce((acc, r) => acc + remaining(r), 0);
@@ -184,18 +185,18 @@ function stock() {
       .map((r) => `${date(r.day)} · ${r.remaining} × ${rub(r.price)}`)
       .join("<br>");
     const lotsLabel =
-      parts.length > 2
-        ? `<details><summary>Партии (${parts.length})</summary>${list}</details>`
-        : list;
+      parts.length > 0
+        ? `<details><summary>${parts.length === 1 ? `${parts[0].remaining} × ${rub(parts[0].price)}` : `Партии (${parts.length})`}</summary><div class="lot-details">${list}</div></details>`
+        : "Нет в наличии";
     return [
       `<b>${name}</b>`,
-      lotsLabel || "Нет в наличии",
+      lotsLabel,
       sum(parts, "remaining"),
       rub(parts.reduce((acc, r) => acc + remaining(r), 0)),
     ];
   });
   $("store").innerHTML =
-    `<div class="line"><h2>Остатки</h2><span class="muted">на ${date(data.end)}</span>
+    `<div class="line"><h2>Остатки</h2><span class="muted">на <time datetime="${data.end}" title="${date(data.end)}">${reportDay(data.end)}</time></span>
     <b>${sum(lots, "remaining")} шт. · ${rub(total)}</b></div>` +
     table(
       ["Товар", "Партии по закупочной цене", "Остаток, шт.", "Стоимость"],
@@ -215,7 +216,7 @@ function operations() {
     $("operations").innerHTML = table(
       ["Дата", "Партия", "Товар", "Шт.", "Цена", "Закупка"],
       rows.map((r) => [
-        date(r.day),
+        `<time datetime="${r.day}" title="${date(r.day)}">${reportDay(r.day)}</time>`,
         "№" + r.id,
         product(r),
         r.qty,
@@ -227,9 +228,9 @@ function operations() {
     $("operations").innerHTML = rows
       .map(
         (r) => `<details>
-      <summary>${date(r.day)} · <b>${r.market}</b> · ${product(r)} · ${r.qty} шт.
+      <summary><b>${r.market}</b> · ${product(r)} · ${r.qty} шт.
       <span>Выручка ${rub(r.revenue)} · Прибыль ${amount(r.profit)}</span></summary>
-      <p>Продажа №${r.id} · ${r.sku} · ${r.qty} × ${rub(r.price)} = ${rub(r.revenue)}</p>
+      <p>Продажа №${r.id} · <time datetime="${r.day}">${date(r.day)}</time> · ${r.sku} · ${r.qty} × ${rub(r.price)} = ${rub(r.revenue)}</p>
       <p>FIFO · ${r.parts.map((p) => `партия №${p.lot_id} от ${date(p.day)} (${p.qty} × ${rub(p.price)})`).join(" + ")} = ${rub(r.cost)}</p>
       <p>Комиссия ${rub(r.fee)} + логистика ${rub(r.shipping)} + реклама ${rub(r.ads)} = ${rub(r.spending)}</p>
       <p>Прибыль · ${rub(r.revenue)} − ${rub(r.cost)} − ${rub(r.spending)} = ${amount(r.profit)} · Маржа ${pct(r.profit, r.revenue)}</p>

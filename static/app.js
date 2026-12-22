@@ -25,39 +25,118 @@ function table(headers, rows) {
   <tbody>${rows.map((row) => `<tr>${row.map((x, i) => `<td data-label="${headers[i]}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
+let metric = "profit",
+  previous = null;
 function overview() {
-  const { sales, stock, start, end } = data;
-  const revenue = sum(sales, "revenue"),
-    profit = sum(sales, "profit");
-  const metrics = [
-    ["Выручка", revenue, "M3 17l6-6 4 4 8-9M14 6h7v7"],
-    [
-      "Себестоимость",
-      sum(sales, "cost"),
-      "M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10",
-    ],
-    ["Расходы", sum(sales, "spending"), "M4 5l15 15M19 9v11H8"],
-    [
-      "На складе",
-      stock.reduce((acc, r) => acc + remaining(r), 0),
-      "M3 21V8l9-5 9 5v13z M7 21V11h10v10M7 16h10",
-    ],
+  const { sales, start, end } = data;
+  $("inventory").textContent =
+    "На складе · " + rub(data.stock.reduce((acc, r) => acc + remaining(r), 0));
+  $("range").textContent = date(start) + " – " + date(end);
+  $("overview").innerHTML = Object.entries(metrics)
+    .map(
+      ([key, title]) =>
+        '<button data-metric="' +
+        key +
+        '" aria-pressed="' +
+        (key === metric) +
+        '"><span>' +
+        title +
+        "</span><strong>" +
+        rub(sum(sales, key)) +
+        "</strong>" +
+        series(periodBins(data, key), [], true) +
+        "</button>",
+    )
+    .join("");
+  const total = sum(sales, metric);
+  const prevBins = previous ? periodBins(previous, metric) : [];
+  $("chart").innerHTML =
+    "<h2>" +
+    metrics[metric] +
+    ' за период</h2><div class="total">' +
+    rub(total) +
+    "</div>" +
+    (sales.length || previous?.sales.length
+      ? series(periodBins(data, metric), prevBins)
+      : '<p class="empty">Нет продаж</p>') +
+    (previous
+      ? '<div class="legend"><span>Выбранный период</span><span>Предыдущий · ' +
+        rub(sum(previous.sales, metric)) +
+        "</span></div>"
+      : "");
+  const costs = [
+    ["Выручка", "revenue"],
+    ["Себестоимость", "cost"],
+    ["Комиссия", "fee"],
+    ["Реклама", "ads"],
+    ["Логистика", "shipping"],
+    ["Прибыль", "profit"],
   ];
-  $("overview").innerHTML =
-    `<div class="hero ${profit < 0 ? "negative" : ""}"><div class="balance">
-    ${profit < 0 ? "Убыток" : "Прибыль"}<strong>${rub(Math.abs(profit))}</strong>
-    ${revenue ? `<small>Маржа ${pct(profit, revenue)}</small>` : ""}</div>
-    ${trend(sales, start, end)}</div>
-    <div class="metrics">${metrics
+  $("expenses").innerHTML =
+    "<h2>Расчёт прибыли</h2>" +
+    costs
       .map(
-        ([label, n, icon]) =>
-          `<div class="metric"><span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="${icon}"/></svg>${label}</span><b>${rub(n)}</b></div>`,
+        ([name, key]) =>
+          '<div class="line"><span>' +
+          name +
+          "</span>" +
+          (key === "profit"
+            ? amount(sum(sales, key))
+            : "<b>" + rub(sum(sales, key)) + "</b>") +
+          "</div>",
       )
-      .join("")}</div>`;
-  $("expenses").innerHTML = expenseChart(sales);
+      .join("") +
+    '<div class="line"><span>Маржа</span><b>' +
+    pct(sum(sales, "profit"), sum(sales, "revenue")) +
+    "</b></div>";
 }
-
+$("overview").onclick = (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  metric = button.dataset.metric;
+  overview();
+  $("overview")
+    .querySelector("[aria-pressed=true]")
+    .focus({ preventScroll: true });
+};
+$("compare").onclick = async () => {
+  if (!data) return;
+  if (previous) {
+    previous = null;
+  } else {
+    const current = data;
+    const end = Date.parse(data.start) - DAY,
+      start = end - (Date.parse(data.end) - Date.parse(data.start));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    try {
+      const result = await request(
+        "/report?start=" + iso(start) + "&end=" + iso(end),
+      );
+      if (current !== data) return;
+      previous = result;
+    } catch (error) {
+      $("notice").textContent = error.message;
+      return;
+    }
+  }
+  $("compare").setAttribute("aria-pressed", !!previous);
+  overview();
+};
+function activeNav() {
+  for (const link of document.querySelectorAll("nav a"))
+    link.classList.toggle(
+      "active",
+      link.hash === (location.hash || "#summary"),
+    );
+}
+window.addEventListener("hashchange", activeNav);
+activeNav();
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#dates")) $("dates").open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("dates").open = false;
+});
 function analysis() {
   const groups = new Map();
   for (const sale of data.sales) {
@@ -162,6 +241,9 @@ function operations() {
 
 function render(result) {
   data = result;
+  previous = null;
+  $("compare").setAttribute("aria-pressed", "false");
+  $("dates").open = false;
   filter = null;
   $("period").elements.start.value = data.start;
   $("period").elements.end.value = data.end;
@@ -170,7 +252,9 @@ function render(result) {
   stock();
   operations();
   $("results").hidden = false;
+  $("inventory").hidden = false;
   const wide = [
+    Math.abs(sum(data.sales, "profit")),
     sum(data.sales, "revenue"),
     sum(data.sales, "spending"),
     sum(data.sales, "cost"),
@@ -228,6 +312,7 @@ async function load(params = "") {
   } catch (error) {
     if (version !== current) return;
     $("results").hidden = true;
+    $("inventory").hidden = true;
     $("notice").textContent = error.message;
   }
 }

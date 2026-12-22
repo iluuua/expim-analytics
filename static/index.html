@@ -15,7 +15,11 @@
       <header class="toolbar">
         <div class="brand"><b aria-hidden="true">E</b> EXPIM</div>
         <details id="dates">
-          <summary id="range">Период</summary>
+          <summary id="range">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16" /></svg
+            ><span id="range-label">Период</span>
+          </summary>
           <form id="period" class="line" aria-describedby="period-note">
             <p id="period-note" class="muted">Обе даты включены в период</p>
             <input
@@ -35,11 +39,19 @@
             ><button type="button" class="link" id="reset">Всё время</button>
           </form>
         </details>
-        <button id="open">＋ Добавить операцию</button>
+        <button id="open">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14 M5 12h14" /></svg
+          >Добавить операцию
+        </button>
       </header>
       <div class="line heading">
         <h1>Аналитика</h1>
-        <a href="#store" id="inventory" hidden></a>
+        <a href="#store" id="inventory" hidden
+          ><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10" /></svg
+          ><span id="inventory-label"></span
+        ></a>
       </div>
       <div id="notice" role="status"></div>
       <div id="results" hidden>

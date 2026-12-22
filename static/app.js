@@ -28,9 +28,9 @@ function table(headers, rows) {
 let metric = "profit";
 function overview() {
   const { sales, start, end } = data;
-  $("inventory").textContent =
+  $("inventory-label").textContent =
     "На складе · " + rub(data.stock.reduce((acc, r) => acc + remaining(r), 0));
-  $("range").textContent =
+  $("range-label").textContent =
     start === end ? date(start) : date(start) + " – " + date(end);
   $("overview").innerHTML = Object.entries(metrics)
     .map(
@@ -99,6 +99,12 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("dates").open = false;
 });
+function marketLogo(market) {
+  const logo = market === "Ozon" ? "/ozon.svg" : "/wildberries.png";
+  const label = market === "Ozon" ? "Ozon" : "Wildberries";
+  return `<img class="market-logo" src="${logo}" alt="${label}">`;
+}
+
 function analysis() {
   const groups = new Map();
   for (const sale of data.sales) {
@@ -112,7 +118,7 @@ function analysis() {
       const profit = sum(sales, "profit"),
         revenue = sum(sales, "revenue");
       return [
-        `<button class="drill" data-group="${name}" aria-label="Продажи · ${name}">${name} ↘</button>`,
+        `<button class="drill" data-group="${name}" aria-label="Продажи · ${name}">${grouping === "market" ? marketLogo(name) : name} <span aria-hidden="true">↘</span></button>`,
         sum(sales, "qty"),
         rub(revenue),
         rub(sum(sales, "cost")),
@@ -152,22 +158,18 @@ function stock() {
   const total = lots.reduce((acc, r) => acc + remaining(r), 0);
   const rows = Object.entries(data.products).map(([id, name]) => {
     const parts = lots.filter((r) => r.product === id);
-    const list = parts
-      .map((r) => `${date(r.day)} · ${r.remaining} × ${rub(r.price)}`)
+    const lotsLabel = parts
+      .map((r) => `${r.remaining} × ${rub(r.price)}`)
       .join("<br>");
-    const lotsLabel =
-      parts.length > 0
-        ? `<details><summary>${parts.length === 1 ? `${parts[0].remaining} × ${rub(parts[0].price)}` : `Партии (${parts.length})`}</summary><div class="lot-details">${list}</div></details>`
-        : "Нет в наличии";
     return [
       `<b>${name}</b>`,
-      lotsLabel,
+      lotsLabel || "Нет в наличии",
       sum(parts, "remaining"),
       rub(parts.reduce((acc, r) => acc + remaining(r), 0)),
     ];
   });
   $("store").innerHTML =
-    `<div class="line"><h2>Остатки</h2><span class="muted">на <time datetime="${data.end}" title="${date(data.end)}">${reportDay(data.end)}</time></span>
+    `<div class="line"><h2>Остатки</h2>
     <b>${sum(lots, "remaining")} шт. · ${rub(total)}</b></div>` +
     table(
       ["Товар", "Партии по закупочной цене", "Остаток, шт.", "Стоимость"],
@@ -196,18 +198,22 @@ function operations() {
       ]),
     );
   } else {
-    $("operations").innerHTML = rows
-      .map(
-        (r) => `<details>
-      <summary><b>${r.market}</b> · ${product(r)} · ${r.qty} шт.
-      <span>Выручка ${rub(r.revenue)} · Прибыль ${amount(r.profit)}</span></summary>
-      <p>Продажа №${r.id} · <time datetime="${r.day}">${date(r.day)}</time> · ${r.sku} · ${r.qty} × ${rub(r.price)} = ${rub(r.revenue)}</p>
-      <p>FIFO · ${r.parts.map((p) => `партия №${p.lot_id} от ${date(p.day)} (${p.qty} × ${rub(p.price)})`).join(" + ")} = ${rub(r.cost)}</p>
-      <p>Комиссия ${rub(r.fee)} + логистика ${rub(r.shipping)} + реклама ${rub(r.ads)} = ${rub(r.spending)}</p>
-      <p>Прибыль · ${rub(r.revenue)} − ${rub(r.cost)} − ${rub(r.spending)} = ${amount(r.profit)} · Маржа ${pct(r.profit, r.revenue)}</p>
-    </details>`,
-      )
-      .join("");
+    $("operations").innerHTML = table(
+      ["Продажа", "Выручка", "Себестоимость FIFO", "Расходы", "Прибыль"],
+      rows.map((r) => {
+        const lots = r.parts
+          .map((part) => `№${part.lot_id} · ${part.qty} × ${rub(part.price)}`)
+          .join("<br>");
+        return [
+          `<div class="sale-label">${marketLogo(r.market)} <b>${product(r)}</b></div>
+          <div class="row-detail" title="${date(r.day)}">№${r.id} · ${r.sku} · ${r.qty} шт.</div>`,
+          `<b>${rub(r.revenue)}</b><div class="row-detail">${r.qty} × ${rub(r.price)}</div>`,
+          `<b>${rub(r.cost)}</b><div class="row-detail">${lots}</div>`,
+          `<b>${rub(r.spending)}</b><div class="row-detail">Комиссия ${rub(r.fee)}<br>Логистика ${rub(r.shipping)}<br>Реклама ${rub(r.ads)}</div>`,
+          `${amount(r.profit)}<div class="row-detail">Маржа ${pct(r.profit, r.revenue)}</div>`,
+        ];
+      }),
+    );
   }
 }
 

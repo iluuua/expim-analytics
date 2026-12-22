@@ -1,4 +1,4 @@
-"""Local demo server. Only expose the three UI files and the ledger API."""
+"""Local demo server. Serve the allowlisted UI assets and the ledger API."""
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import errno
@@ -11,6 +11,8 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/charts.js": ("charts.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
+    "/ozon.svg": ("ozon.svg", "image/svg+xml"),
+    "/wildberries.png": ("wildberries.png", "image/png"),
     "/style.css": ("style.css", "text/css"),
 }
 

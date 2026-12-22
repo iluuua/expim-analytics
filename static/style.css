@@ -720,3 +720,41 @@ details p:first-of-type {
   color: var(--muted);
   font-size: 13px;
 }
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#range,
+#open,
+#inventory,
+.sale-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#range #range-label {
+  float: none;
+  display: inline;
+  margin: 0;
+}
+.market-logo {
+  width: auto;
+  max-width: 78px;
+  height: auto;
+  max-height: 16px;
+  vertical-align: middle;
+}
+.row-detail {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#operations td {
+  vertical-align: top;
+}

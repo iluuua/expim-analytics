@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EXPIM · Финансы</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/charts.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#summary">К отчёту</a>
+    <header>
+      <div class="wrap line">
+        <div class="brand">
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <path
+              fill="#9cf5b9"
+              d="M1 4h27l-5 6H1zm0 9h20l-5 6H1zm0 9h13l-5 6H1z"
+            />
+          </svg>
+          EXPIM
+        </div>
+        <nav>
+          <a href="#summary">Обзор</a><a href="#store">Склад</a
+          ><a href="#journal">Операции</a>
+        </nav>
+        <button id="open">＋ Добавить операцию</button>
+      </div>
+    </header>
+    <main class="wrap" id="summary" tabindex="-1">
+      <div class="line heading">
+        <h1>Финансы</h1>
+        <form id="period" class="line">
+          <input
+            type="date"
+            name="start"
+            aria-label="Начало периода"
+            required
+          />
+          <span>по</span
+          ><input type="date" name="end" aria-label="Конец периода" required />
+          <button>Показать</button
+          ><button type="button" class="link" id="reset">Всё время</button>
+        </form>
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="results" hidden>
+        <div id="overview"></div>
+        <div class="columns">
+          <section>
+            <div class="line">
+              <h2>Продажи</h2>
+              <div class="switch" id="groups">
+                <button data-key="product" aria-pressed="true">Товары</button>
+                <button data-key="market" aria-pressed="false">Площадки</button>
+              </div>
+            </div>
+            <div id="analysis"></div>
+          </section>
+          <section id="expenses"></section>
+        </div>
+        <section id="store"></section>
+        <section id="journal">
+          <div class="line">
+            <h2>Операции</h2>
+            <button
+              id="clear"
+              hidden
+              aria-label="Сбросить фильтр продаж"
+            ></button>
+            <div class="switch" id="tabs">
+              <button data-key="sales" aria-pressed="true">Продажи</button>
+              <button data-key="receipts" aria-pressed="false">
+                Поступления
+              </button>
+            </div>
+          </div>
+          <div id="operations"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="editor">
+      <form id="entry">
+        <div class="line">
+          <h2>Новая операция</h2>
+          <button id="close" class="link" type="button" aria-label="Закрыть">
+            ✕
+          </button>
+        </div>
+        <div class="pair">
+          <label
+            >Операция<select name="kind">
+              <option value="sale">Продажа</option>
+              <option value="receipt">Поступление</option>
+            </select></label
+          >
+          <label>Дата<input type="date" name="day" required /></label>
+          <label
+            >Товар<select name="product">
+              <option value="A">Товар А</option>
+              <option value="B">Товар Б</option>
+            </select></label
+          >
+          <label id="platform"
+            >Площадка<select name="market">
+              <option>Ozon</option>
+              <option>WB</option>
+            </select></label
+          >
+          <label
+            >Количество, шт.<input
+              type="number"
+              name="qty"
+              value="1"
+              min="1"
+              max="9999"
+              required
+          /></label>
+          <label
+            >Цена за штуку, ₽<input
+              type="number"
+              name="price"
+              step="0.01"
+              min="0.01"
+              max="9999999.99"
+              required
+          /></label>
+        </div>
+        <fieldset id="fees">
+          <legend>Расходы на всю продажу, ₽</legend>
+          <div>
+            <label
+              >Комиссия<input
+                name="fee"
+                type="number"
+                value="0"
+                step="0.01"
+                min="0"
+                required
+            /></label>
+            <label
+              >Логистика<input
+                name="shipping"
+                type="number"
+                value="0"
+                step="0.01"
+                min="0"
+                required
+            /></label>
+            <label
+              >Реклама<input
+                name="ads"
+                type="number"
+                value="0"
+                step="0.01"
+                min="0"
+                required
+            /></label>
+          </div>
+        </fieldset>
+        <p role="alert" id="error"></p>
+        <button id="save">Сохранить</button>
+      </form>
+    </dialog>
+  </body>
+</html>

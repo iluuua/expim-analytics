@@ -25,13 +25,13 @@ function table(headers, rows) {
   <tbody>${rows.map((row) => `<tr>${row.map((x, i) => `<td data-label="${headers[i]}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-let metric = "profit",
-  previous = null;
+let metric = "profit";
 function overview() {
   const { sales, start, end } = data;
   $("inventory").textContent =
     "На складе · " + rub(data.stock.reduce((acc, r) => acc + remaining(r), 0));
-  $("range").textContent = date(start) + " – " + date(end);
+  $("range").textContent =
+    start === end ? date(start) : date(start) + " – " + date(end);
   $("overview").innerHTML = Object.entries(metrics)
     .map(
       ([key, title]) =>
@@ -44,26 +44,20 @@ function overview() {
         "</span><strong>" +
         rub(sum(sales, key)) +
         "</strong>" +
-        series(periodBins(data, key), [], true) +
+        series(periodBins(data, key), true) +
         "</button>",
     )
     .join("");
   const total = sum(sales, metric);
-  const prevBins = previous ? periodBins(previous, metric) : [];
   $("chart").innerHTML =
     "<h2>" +
     metrics[metric] +
     ' за период</h2><div class="total">' +
     rub(total) +
     "</div>" +
-    (sales.length || previous?.sales.length
-      ? series(periodBins(data, metric), prevBins)
-      : '<p class="empty">Нет продаж</p>') +
-    (previous
-      ? '<div class="legend"><span>Выбранный период</span><span>Предыдущий · ' +
-        rub(sum(previous.sales, metric)) +
-        "</span></div>"
-      : "");
+    (sales.length
+      ? series(periodBins(data, metric))
+      : '<p class="empty">Нет продаж</p>');
   const costs = [
     ["Выручка", "revenue"],
     ["Себестоимость", "cost"],
@@ -98,29 +92,6 @@ $("overview").onclick = (e) => {
   $("overview")
     .querySelector("[aria-pressed=true]")
     .focus({ preventScroll: true });
-};
-$("compare").onclick = async () => {
-  if (!data) return;
-  if (previous) {
-    previous = null;
-  } else {
-    const current = data;
-    const end = Date.parse(data.start) - DAY,
-      start = end - (Date.parse(data.end) - Date.parse(data.start));
-    const iso = (t) => new Date(t).toISOString().slice(0, 10);
-    try {
-      const result = await request(
-        "/report?start=" + iso(start) + "&end=" + iso(end),
-      );
-      if (current !== data) return;
-      previous = result;
-    } catch (error) {
-      $("notice").textContent = error.message;
-      return;
-    }
-  }
-  $("compare").setAttribute("aria-pressed", !!previous);
-  overview();
 };
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#dates")) $("dates").open = false;
@@ -242,8 +213,6 @@ function operations() {
 
 function render(result) {
   data = result;
-  previous = null;
-  $("compare").setAttribute("aria-pressed", "false");
   $("dates").open = false;
   filter = null;
   $("period").elements.start.value = data.start;

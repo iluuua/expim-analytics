@@ -26,13 +26,13 @@ function periodBins(report, key) {
   return bins;
 }
 
-function series(bins, previous = [], small = false) {
-  const values = [...bins, ...previous].map((b) => b.value);
+function series(bins, small = false) {
+  const values = bins.map((b) => b.value);
   if (bins.length === 1 && !small) {
     const scale = Math.max(1, ...values.map(Math.abs));
     return (
       '<div class="single">' +
-      [...bins, ...previous]
+      bins
         .map(
           (b) =>
             '<div class="line"><span>' +
@@ -56,21 +56,16 @@ function series(bins, previous = [], small = false) {
     top = Math.ceil(high / unit) * unit || (low ? 0 : 1);
   const x = (i) => (bins.length === 1 ? 50 : (100 * i) / (bins.length - 1));
   const y = (v) => (100 * (top - v)) / (top - bottom);
-  function path(rows, compare) {
+  function path(rows) {
     if (!rows.length) return "";
     const points = rows.map((b, i) => x(i) + "," + y(b.value)).join(" ");
     return (
-      '<polyline vector-effect="non-scaling-stroke" class="' +
-      (compare ? "previous" : "current") +
-      '" points="' +
-      points +
-      '"/>'
+      '<polyline vector-effect="non-scaling-stroke" points="' + points + '"/>'
     );
   }
   const svg =
     '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">' +
-    path(previous, true) +
-    path(bins, false) +
+    path(bins) +
     "</svg>";
   if (small) return bins.length > 1 ? svg : "";
   const ticks = Array.from({ length: 5 }, (_, i) => {
@@ -89,15 +84,10 @@ function series(bins, previous = [], small = false) {
   }).join("");
   const points = bins
     .map((b, i) => {
-      const prior = previous[i];
-      const hint =
-        b.range +
-        " · " +
-        rub(b.value) +
-        (prior ? "<br>" + prior.range + " · " + rub(prior.value) : "");
+      const hint = b.range + " · " + rub(b.value);
       return (
         '<div class="point" tabindex="0" role="img" aria-label="' +
-        hint.replace("<br>", ", ") +
+        hint +
         '" style="left:' +
         x(i) +
         "%;--height:" +

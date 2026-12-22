@@ -149,8 +149,7 @@ body {
 .brand,
 .line,
 .toolbar,
-.switch,
-.legend {
+.switch {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -173,11 +172,6 @@ body {
 }
 button:hover {
   background: #f1f3f6;
-}
-#compare[aria-pressed="true"] {
-  background: #eeecff;
-  color: #5140cb;
-  font-weight: 600;
 }
 main {
   max-width: 1350px;
@@ -249,7 +243,6 @@ button:active {
 #dates {
   position: relative;
 }
-#compare,
 #range {
   font-size: 13px;
   border-radius: 30px;
@@ -274,6 +267,9 @@ button:active {
   box-shadow: 0 8px 30px #172f5525;
   border-radius: 12px;
   border: 1px solid var(--line);
+}
+#period-note {
+  flex-basis: 100%;
 }
 #period input {
   width: 44%;
@@ -332,11 +328,6 @@ polyline {
 }
 #overview polyline {
   stroke-width: 1.5;
-}
-.previous {
-  stroke: #9babe2;
-  stroke-dasharray: 4 5;
-  stroke-width: 2;
 }
 section {
   container-type: inline-size;
@@ -446,24 +437,6 @@ section {
   left: 40%;
   right: auto;
   transform: none;
-}
-.legend {
-  justify-content: center;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--muted);
-}
-.legend span:before {
-  content: "";
-  display: inline-block;
-  background: var(--blue);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 5px;
-}
-.legend span + span:before {
-  background: #9babe2;
 }
 #expenses h2 {
   margin-bottom: 13px;
@@ -653,8 +626,7 @@ details p:first-of-type {
     order: -2;
     flex: 1 1 32%;
   }
-  #range,
-  #compare {
+  #range {
     font-size: 12px;
   }
   .tip {
@@ -712,9 +684,6 @@ details p:first-of-type {
 .track div {
   background: var(--blue);
   height: 100%;
-}
-.track:last-child:not(:nth-child(2)) div {
-  background: #9babe2;
 }
 .track .minus {
   background: #be4939 !important;

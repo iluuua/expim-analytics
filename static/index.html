@@ -16,7 +16,8 @@
         <div class="brand"><b aria-hidden="true">E</b> EXPIM</div>
         <details id="dates">
           <summary id="range">Период</summary>
-          <form id="period" class="line">
+          <form id="period" class="line" aria-describedby="period-note">
+            <p id="period-note" class="muted">Обе даты включены в период</p>
             <input
               type="date"
               name="start"
@@ -34,9 +35,6 @@
             ><button type="button" class="link" id="reset">Всё время</button>
           </form>
         </details>
-        <button id="compare" aria-pressed="false">
-          Сравнить с прошлым периодом
-        </button>
         <button id="open">＋ Добавить операцию</button>
       </header>
       <div class="line heading">

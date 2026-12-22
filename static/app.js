@@ -58,32 +58,69 @@ function overview() {
     (sales.length
       ? series(periodBins(data, metric))
       : '<p class="empty">Нет продаж</p>');
-  const costs = [
-    ["Выручка", "revenue"],
-    ["Себестоимость", "cost"],
-    ["Комиссия", "fee"],
-    ["Реклама", "ads"],
-    ["Логистика", "shipping"],
-    ["Прибыль", "profit"],
-  ];
-  $("expenses").innerHTML =
-    "<h2>Расчёт прибыли</h2>" +
-    costs
-      .map(
-        ([name, key]) =>
-          '<div class="line"><span>' +
-          name +
-          "</span>" +
-          (key === "profit"
-            ? amount(sum(sales, key))
-            : "<b>" + rub(sum(sales, key)) + "</b>") +
-          "</div>",
-      )
-      .join("") +
-    '<div class="line"><span>Маржа</span><b>' +
-    pct(sum(sales, "profit"), sum(sales, "revenue")) +
-    "</b></div>";
+  renderBreakdown(sales);
 }
+
+function groupSales(sales, groupBy) {
+  const groups = new Map();
+  for (const sale of sales) {
+    const key = groupBy(sale);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sale);
+  }
+  return groups;
+}
+
+function renderBreakdown(sales) {
+  const groupRows = (key, groupBy) =>
+    Array.from(groupSales(sales, groupBy), ([label, group]) => [
+      label,
+      sum(group, key),
+    ]).sort((a, b) => b[1] - a[1]);
+  const expenseRows = [
+    ["Комиссия", sum(sales, "fee")],
+    ["Реклама", sum(sales, "ads")],
+    ["Логистика", sum(sales, "shipping")],
+  ];
+  const views = {
+    profit: [
+      "Расчёт прибыли",
+      [
+        ["Выручка", sum(sales, "revenue")],
+        ["Себестоимость", sum(sales, "cost")],
+        ...expenseRows,
+      ],
+    ],
+    revenue: [
+      "Выручка по площадкам",
+      groupRows("revenue", (sale) =>
+        sale.market === "WB" ? "Wildberries" : sale.market,
+      ),
+    ],
+    cost: ["Себестоимость по товарам", groupRows("cost", product)],
+    spending: ["Расходы по статьям", expenseRows.sort((a, b) => b[1] - a[1])],
+  };
+  const [title, rows] = views[metric];
+  const row = (label, value, total = false) =>
+    `<div class="line${total ? " breakdown-total" : ""}"><span>${label}</span>${value}</div>`;
+  const total = sum(sales, metric);
+  $("expenses").innerHTML =
+    `<h2>${title}</h2>` +
+    (rows.length
+      ? rows
+          .map(([label, value]) => row(label, `<b>${rub(value)}</b>`))
+          .join("")
+      : empty("Нет продаж за период")) +
+    row(
+      metric === "profit" ? "Прибыль" : "Итого",
+      metric === "profit" ? amount(total) : `<b>${rub(total)}</b>`,
+      true,
+    ) +
+    (metric === "profit"
+      ? row("Маржа", `<b>${pct(total, sum(sales, "revenue"))}</b>`)
+      : "");
+}
+
 $("overview").onclick = (e) => {
   const button = e.target.closest("button");
   if (!button) return;
@@ -106,12 +143,10 @@ function marketLogo(market) {
 }
 
 function analysis() {
-  const groups = new Map();
-  for (const sale of data.sales) {
-    const key = grouping === "market" ? sale.market : product(sale);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(sale);
-  }
+  const groups = groupSales(
+    data.sales,
+    grouping === "market" ? (sale) => sale.market : product,
+  );
   const rows = [...groups]
     .sort((a, b) => sum(b[1], "profit") - sum(a[1], "profit"))
     .map(([name, sales]) => {
